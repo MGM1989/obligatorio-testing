@@ -16,7 +16,7 @@ reales de `../proyecto-tests/` y `../aplicacion/` con marcadores como:
     <!--CODE:proyecto-tests/pages/PaginaLogin.ts-->
     ```
 
-Si tocás el starter o la plantilla, regenerá:
+Si tocás el starter o la plantilla, regeneráa:
 
 ```bash
 python3 regenerar-guia.py
