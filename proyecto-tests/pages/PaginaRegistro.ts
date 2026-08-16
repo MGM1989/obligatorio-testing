@@ -19,3 +19,6 @@ export class PaginaRegistro {
     await this.page.getByRole('button', { name: 'Crear cuenta' }).click();
   }
 }
+
+
+

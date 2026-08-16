@@ -1,8 +1,8 @@
 // EJEMPLO 2 — resuelve TC08 y TC09 del catálogo.
 // Muestra: tests generados en un for + la fixture de sesión (comoPaciente).
 
-import { expect, test } from '../../fixtures';
-import { esperarFlash } from '../../helpers/flash';
+import { expect, test } from '../fixtures';
+import { esperarFlash } from '../helpers/flash';
 
 // TC08: las páginas protegidas, visitadas SIN sesión, rebotan al login.
 // Un caso por URL, generados con un for: mismos pasos, distinta página.

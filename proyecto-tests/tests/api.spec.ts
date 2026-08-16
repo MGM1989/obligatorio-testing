@@ -3,8 +3,8 @@
 // datos únicos con timestamp, y la limpieza al final (la regla de oro).
 
 import { expect, test } from '@playwright/test';
-import { MEDICO } from '../../helpers/usuarios';
-import { nombreUnico } from '../../helpers/datos';
+import { MEDICO } from '../helpers/usuarios';
+import { nombreUnico } from '../helpers/datos';
 
 test('TA09: el médico crea una prestación por API (y la limpia)', async ({ playwright }) => {
   const api = await playwright.request.newContext({ baseURL: 'http://localhost:9080' });
