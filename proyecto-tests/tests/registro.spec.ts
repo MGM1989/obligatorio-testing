@@ -30,3 +30,28 @@ test('TC02: registro exitoso de médico', async ({ page }) => {
     page.getByRole('link', { name: 'Nueva prestación' })
   ).toBeVisible();
 });
+
+test('TC03: registro con email repetido', async ({ page }) => {
+  await new PaginaRegistro(page).registrar({
+    tipo: 'Médico/a',
+    nombre: 'Gabriel',
+    email: 'ana@mail.com',
+    password: 'contrasenia',
+    extra: 'Cardiología',
+  });
+
+  await expect(page).toHaveURL(/registro\.php/);
+  await esperarFlash(
+    page,
+    'error',
+    'Ya existe un usuario con ese email.'
+  );
+
+  await expect(
+    page.getByRole('link', { name: 'Entrar' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('link', { name: 'Registrarse' })
+  ).toBeVisible();
+});
