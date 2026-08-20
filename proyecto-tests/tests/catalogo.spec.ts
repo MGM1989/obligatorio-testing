@@ -1,0 +1,36 @@
+// TC13 — Búsqueda case-insensitive combinada con orden.
+// Read-only: sin login, sin helpers, sin mutar la base (guía §8).
+
+import { expect, test } from '@playwright/test';
+import { PaginaCatalogo } from '../pages/PaginaCatalogo';
+
+const RESULTADO_ESPERADO = [
+  'Masoterapia',
+  'Fisioterapia de rodilla',
+  'Terapia respiratoria',
+] as const;
+
+test('TC13: búsqueda TERAPIA con orden por precio', async ({ page }) => {
+  const catalogo = new PaginaCatalogo(page);
+
+  await catalogo.ir();
+
+  // Paso 1 del caso: escribir TERAPIA y Aplicar (buscar ya hace fill + Aplicar).
+  await catalogo.buscar('TERAPIA');
+
+  // Paso 2: elegir "Por precio" y Aplicar otra vez.
+  // El input conserva TERAPIA → URL final con buscar=TERAPIA&orden=precio.
+  await catalogo.ordenarPor('Por precio');
+
+  await expect(page).toHaveURL(/buscar=TERAPIA/);
+  await expect(page).toHaveURL(/orden=precio/);
+  await expect(page.getByRole('searchbox')).toHaveValue('TERAPIA');
+  await expect(page.getByRole('combobox')).toHaveValue('precio');
+
+  const nombres = page.locator('table.listado tbody').getByRole('link');
+  await expect(page.locator('table.listado tbody').getByRole('row')).toHaveCount(3);
+  await expect(nombres).toHaveText([...RESULTADO_ESPERADO]);
+
+  await page.reload();
+  await expect(nombres).toHaveText([...RESULTADO_ESPERADO]);
+});
