@@ -28,7 +28,7 @@ test('TC13: búsqueda TERAPIA con orden por precio', async ({ page }) => {
   await expect(page.getByRole('combobox')).toHaveValue('precio');
   
   // uso un tohavecount pero porque la precondicion es semilla
-  const nombres = page.locator('table.listado tbody').getByRole('link');
+  const nombres = page.locator('table.listado tbody td:first-child').getByRole('link');
   await expect(page.locator('table.listado tbody').getByRole('row')).toHaveCount(3);
   await expect(nombres).toHaveText([...RESULTADO_ESPERADO]);
 
