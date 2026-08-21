@@ -11,6 +11,11 @@ export class PaginaCatalogo {
     await this.page.getByRole('searchbox').fill(texto);
     await this.page.getByRole('button', { name: 'Aplicar' }).click();
   }
+  // agregado para el caso de prueba t14
+
+  async limpiar(): Promise<void> {
+    await this.page.getByRole('link', { name: 'Limpiar' }).click();
+  }
 
   async ordenarPor(orden: 'Por nombre' | 'Por precio'): Promise<void> {
     await this.page.getByRole('combobox').selectOption({ label: orden });
