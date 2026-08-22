@@ -21,3 +21,14 @@ test('TC09: paciente no accede al alta de prestación', async ({ comoPaciente: p
   await expect(page).toHaveURL(/catalogo\.php/);
   await esperarFlash(page, 'error', 'Esa función es solo para médicos.');
 });
+
+// TC10: un médico logueado no entra a las funciones del paciente.
+for (const url of ['seguidas.php', 'solicitud.php', 'historial.php']) {
+  test(`TC10: médico no accede a ${url}`, async ({ comoMedico: page }) => {
+    await page.goto('/' + url);
+    await expect(page).toHaveURL(/catalogo\.php/);
+    await esperarFlash(page, 'error', 'Esa función es solo para pacientes.');
+  });
+}
+
+
