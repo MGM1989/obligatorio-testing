@@ -10,6 +10,39 @@ const RESULTADO_ESPERADO = [
   'Terapia respiratoria',
 ] as const;
 
+test('TC11: catálogo ordenado por nombre por defecto', async ({ page }) => {
+  const catalogo = new PaginaCatalogo(page);
+
+  await catalogo.ir();
+
+  const nombres = await page
+    .getByRole('row')
+    .evaluateAll(rows =>
+      rows
+        .slice(1)
+        .map(row => row.querySelector('td')?.textContent?.trim())
+    );
+
+  expect(nombres).toEqual([
+    'Audiometría',
+    'Ecografía abdominal',
+    'Electrocardiograma',
+    'Fisioterapia de rodilla',
+    'Fonoaudiología',
+    'Masoterapia',
+    'Radiografía de tórax',
+    'Terapia respiratoria',
+  ]);
+
+  await expect(
+    page.getByRole('cell', { name: '$ 700,00' })
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('link', { name: 'Ver' }).first()
+  ).toBeVisible();
+});
+
 test('TC13: búsqueda TERAPIA con orden por precio', async ({ page }) => {
   const catalogo = new PaginaCatalogo(page);
 
