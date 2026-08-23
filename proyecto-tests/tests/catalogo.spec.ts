@@ -43,6 +43,28 @@ test('TC11: catálogo ordenado por nombre por defecto', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('TC12: catálogo ordenado por precio', async ({ page }) => {
+  const catalogo = new PaginaCatalogo(page);
+
+  await catalogo.ir();
+  await catalogo.ordenarPor('Por precio');
+
+  await expect(page).toHaveURL(/orden=precio/);
+  await expect(page.getByRole('combobox')).toHaveValue('precio');
+
+  const nombres = page.locator('table.listado tbody td:first-child').getByRole('link');
+  await expect(nombres).toHaveText([
+    'Masoterapia',
+    'Fonoaudiología',
+    'Audiometría',
+    'Fisioterapia de rodilla',
+    'Radiografía de tórax',
+    'Electrocardiograma',
+    'Terapia respiratoria',
+    'Ecografía abdominal',
+  ]);
+});
+
 test('TC13: búsqueda TERAPIA con orden por precio', async ({ page }) => {
   const catalogo = new PaginaCatalogo(page);
 
