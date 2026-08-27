@@ -45,38 +45,6 @@ test('TC18: crear un estudio (auto-contenido)', async ({ comoMedico: page }) => 
 });
 
 test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMedico: page }) => {
-  const catalogo = new PaginaCatalogo(page);
-  const formulario = new PaginaFormularioPrestacion(page);
-  const nombre = nombreUnico('Terapia Prueba');
-
-  await page.getByRole('link', { name: 'Nueva prestación' }).click();
-
-  await formulario.completarTerapia({
-    nombre,
-    precio: 1250,
-    franja: 'Noche',
-    requiereDerivacion: true,
-    sesiones: 12,
-  });
-  await formulario.enviar();
-
-  await expect(page).toHaveURL(/catalogo\.php/);
-  await esperarFlash(page, 'ok', 'Prestación creada.');
-
-  await catalogo.abrirDetalle(nombre);
-  await expect(
-    page.locator('dt', { hasText: 'Requiere derivación' }).locator('+ dd'),
-  ).toHaveText('Sí');
-  await expect(
-    page.locator('dt', { hasText: 'Cantidad de sesiones' }).locator('+ dd'),
-  ).toHaveText('12');
-
-  await catalogo.ir();
-  await catalogo.eliminar(nombre);
-  await expect(catalogo.filaDe(nombre)).toHaveCount(0);
-});
-
-test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMedico: page }) => {
     const catalogo = new PaginaCatalogo(page);
     const formulario = new PaginaFormularioPrestacion(page);
     const nombre = nombreUnico('Terapia Prueba');
@@ -106,6 +74,41 @@ test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMe
     ).toHaveText('12');
   
     await catalogo.ir();
+    await catalogo.eliminar(nombre);
+    await expect(catalogo.filaDe(nombre)).toHaveCount(0);
+  });
+
+  test('TC20: crear con nombre repetido (auto-contenido)', async ({ comoMedico: page }) => {
+    const catalogo = new PaginaCatalogo(page);
+    const formulario = new PaginaFormularioPrestacion(page);
+    const nombre = nombreUnico('P');
+  
+    await formulario.irAlta();
+    await formulario.completarEstudio({
+      nombre,
+      precio: 100,
+      franja: 'Mañana',
+      duracion: 10,
+    });
+    await formulario.enviar();
+    await esperarFlash(page, 'ok', 'Prestación creada.');
+  
+    // Segunda con el MISMO nombre.
+    await formulario.irAlta();
+    await formulario.completarEstudio({
+      nombre,
+      precio: 200,
+      franja: 'Tarde',
+      duracion: 15,
+    });
+    await formulario.enviar();
+  
+    await expect(page).toHaveURL(/prestacion_alta\.php/);
+    await esperarFlash(page, 'error', 'Ya existe una prestación con ese nombre.');
+  
+    await catalogo.ir();
+    await expect(catalogo.filaDe(nombre)).toHaveCount(1);
+  
     await catalogo.eliminar(nombre);
     await expect(catalogo.filaDe(nombre)).toHaveCount(0);
   });
