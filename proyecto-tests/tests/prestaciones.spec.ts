@@ -1,0 +1,114 @@
+// TC18 — Crear un estudio (auto-contenido).
+// Fixture de médico + nombre único + limpieza (guía §8).
+
+import { expect, test } from '../fixtures';
+import { PaginaCatalogo } from '../pages/PaginaCatalogo';
+import { PaginaFormularioPrestacion } from '../pages/PaginaFormularioPrestacion';
+import { nombreUnico } from '../helpers/datos';
+import { esperarFlash } from '../helpers/flash';
+
+test('TC18: crear un estudio (auto-contenido)', async ({ comoMedico: page }) => {
+  const catalogo = new PaginaCatalogo(page);
+  const formulario = new PaginaFormularioPrestacion(page);
+  const nombre = nombreUnico('Estudio Prueba');
+
+  await formulario.irAlta();
+
+  await formulario.completarEstudio({
+    nombre,
+    precio: 990,
+    franja: 'Tarde',
+    duracion: 25,
+  });
+  await formulario.enviar();
+
+  // (3) redirect + flash (asertar el flash YA, antes de navegar otra vez).
+  await expect(page).toHaveURL(/catalogo\.php/);
+  await esperarFlash(page, 'ok', 'Prestación creada.');
+
+  // (4) fila propia: tipo, franja y precio. No se cuenta el catálogo entero.
+  const fila = catalogo.filaDe(nombre);
+  await expect(fila).toBeVisible();
+  await expect(fila.locator('.etiqueta')).toHaveText('Estudio');
+  await expect(fila).toContainText('Tarde');
+  await expect(fila).toContainText('$ 990,00');
+
+  await catalogo.abrirDetalle(nombre);
+  await expect(
+    page.locator('dt', { hasText: 'Duración' }).locator('+ dd'),
+  ).toHaveText('25 minutos');
+
+  // (5) limpieza desde el catálogo: el caso no deja rastro.
+  await catalogo.ir();
+  await catalogo.eliminar(nombre);
+  await expect(catalogo.filaDe(nombre)).toHaveCount(0);
+});
+
+test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMedico: page }) => {
+    const catalogo = new PaginaCatalogo(page);
+    const formulario = new PaginaFormularioPrestacion(page);
+    const nombre = nombreUnico('Terapia Prueba');
+  
+    await formulario.irAlta();
+  
+    await formulario.completarTerapia({
+      nombre,
+      precio: 1250,
+      franja: 'Noche',
+      requiereDerivacion: true,
+      sesiones: 12,
+    });
+    await formulario.enviar();
+  
+    await expect(page).toHaveURL(/catalogo\.php/);
+    await esperarFlash(page, 'ok', 'Prestación creada.');
+  
+    await catalogo.abrirDetalle(nombre);
+  
+    await expect(
+      page.locator('dt', { hasText: 'Requiere derivación' }).locator('+ dd'),
+    ).toHaveText('Sí');
+  
+    await expect(
+      page.locator('dt', { hasText: 'Cantidad de sesiones' }).locator('+ dd'),
+    ).toHaveText('12');
+  
+    await catalogo.ir();
+    await catalogo.eliminar(nombre);
+    await expect(catalogo.filaDe(nombre)).toHaveCount(0);
+  });
+
+  test('TC20: crear con nombre repetido (auto-contenido)', async ({ comoMedico: page }) => {
+    const catalogo = new PaginaCatalogo(page);
+    const formulario = new PaginaFormularioPrestacion(page);
+    const nombre = nombreUnico('P');
+  
+    await formulario.irAlta();
+    await formulario.completarEstudio({
+      nombre,
+      precio: 100,
+      franja: 'Mañana',
+      duracion: 10,
+    });
+    await formulario.enviar();
+    await esperarFlash(page, 'ok', 'Prestación creada.');
+  
+    // Segunda con el MISMO nombre.
+    await formulario.irAlta();
+    await formulario.completarEstudio({
+      nombre,
+      precio: 200,
+      franja: 'Tarde',
+      duracion: 15,
+    });
+    await formulario.enviar();
+  
+    await expect(page).toHaveURL(/prestacion_alta\.php/);
+    await esperarFlash(page, 'error', 'Ya existe una prestación con ese nombre.');
+  
+    await catalogo.ir();
+    await expect(catalogo.filaDe(nombre)).toHaveCount(1);
+  
+    await catalogo.eliminar(nombre);
+    await expect(catalogo.filaDe(nombre)).toHaveCount(0);
+  });
