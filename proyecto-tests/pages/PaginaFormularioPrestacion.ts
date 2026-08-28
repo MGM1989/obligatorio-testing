@@ -31,6 +31,10 @@ export class PaginaFormularioPrestacion {
     // El mismo botón cambia de texto entre alta y edición.
     await this.page.getByRole('button', { name: /Crear prestación|Guardar cambios/ }).click();
   }
+  async cambiarNombreYPrecio(nombre: string, precio: number): Promise<void> {
+    await this.page.getByLabel('Nombre').fill(nombre);
+    await this.page.getByLabel('Precio').fill(String(precio));
+  }
 
   private async completarComunes(nombre: string, precio: number, franja?: string): Promise<void> {
     await this.page.getByLabel('Nombre').fill(nombre);

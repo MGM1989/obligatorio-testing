@@ -112,3 +112,36 @@ test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMe
     await catalogo.eliminar(nombre);
     await expect(catalogo.filaDe(nombre)).toHaveCount(0);
   });
+  
+  test('TC21: editar una prestación (auto-contenido)', async ({ comoMedico: page }) => {
+    const catalogo = new PaginaCatalogo(page);
+    const formulario = new PaginaFormularioPrestacion(page);
+    const nombreOriginal = nombreUnico('Editar');
+    const nombreNuevo = nombreUnico('Editada');
+  
+    await formulario.irAlta();
+    await formulario.completarEstudio({
+      nombre: nombreOriginal,
+      precio: 500,
+      duracion: 10,
+    });
+    await formulario.enviar();
+    await esperarFlash(page, 'ok', 'Prestación creada.');
+  
+    await catalogo.editar(nombreOriginal);
+  
+    await expect(page.getByText('Tipo:')).toBeVisible();
+    await expect(page.locator('.dato-fijo .etiqueta')).toHaveText('Estudio');
+    await expect(page.getByRole('radio')).toHaveCount(0);
+  
+    await formulario.cambiarNombreYPrecio(nombreNuevo, 900);
+    await formulario.enviar();
+  
+    await expect(page).toHaveURL(/catalogo\.php/);
+    await esperarFlash(page, 'ok', 'Prestación actualizada.');
+    await expect(catalogo.filaDe(nombreNuevo)).toContainText('$ 900,00');
+    await expect(catalogo.filaDe(nombreOriginal)).toHaveCount(0);
+  
+    await catalogo.eliminar(nombreNuevo);
+    await expect(catalogo.filaDe(nombreNuevo)).toHaveCount(0);
+  });
