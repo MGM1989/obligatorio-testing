@@ -145,3 +145,16 @@ test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMe
     await catalogo.eliminar(nombreNuevo);
     await expect(catalogo.filaDe(nombreNuevo)).toHaveCount(0);
   });
+
+  // TC23 Como medico: bloquea la eliminación si la prestación está en una orden
+  test('TC23: La eliminación se bloquea si la prestación está en una orden', async ({ comoMedico: page }) => {
+    const catalogo = new PaginaCatalogo(page);
+
+    await catalogo.ir();
+    await catalogo.eliminar('Electrocardiograma');
+
+    await expect(page).toHaveURL(/catalogo\.php/);
+    await esperarFlash(page, 'error', 'No se puede eliminar: la prestación aparece en una orden médica.');
+
+    await catalogo.filaDe('Electrocardiograma');
+  });
