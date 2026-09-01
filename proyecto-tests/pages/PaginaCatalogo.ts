@@ -35,5 +35,5 @@ export class PaginaCatalogo {
   async seguir(nombre: string)    { await this.filaDe(nombre).getByRole('button', { name: 'Seguir' }).click(); }
   async solicitar(nombre: string) { await this.filaDe(nombre).getByRole('button', { name: 'Solicitar' }).click(); }
   async eliminar(nombre: string)  { await this.filaDe(nombre).getByRole('button', { name: 'Eliminar' }).click(); }
-  async editar(nombre: string)    { await this.filaDe(nombre).getByRole('link', { name: 'Editar' }).click(); }
+  async editar(nombre: string)    { await this.filaDe(nombre).getByRole('link', { name: 'Editar', exact: true }).click(); }
 }
