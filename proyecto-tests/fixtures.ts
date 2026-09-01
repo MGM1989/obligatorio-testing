@@ -12,17 +12,26 @@ type Fixtures = {
 };
 
 export const test = base.extend<Fixtures>({
-  comoPaciente: async ({ page }, use) => {
+  comoPaciente: async ({ browser }, use) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
     await new PaginaLogin(page).entrar(LUIS.email, LUIS.password);
     await use(page);
+    await context.close();
   },
-  comoAna: async ({ page }, use) => {
+  comoAna: async ({ browser }, use) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
     await new PaginaLogin(page).entrar(ANA.email, ANA.password);
     await use(page);
+    await context.close();
   },
-  comoMedico: async ({ page }, use) => {
+  comoMedico: async ({ browser }, use) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
     await new PaginaLogin(page).entrar(MEDICO.email, MEDICO.password);
     await use(page);
+    await context.close();
   },
 });
 

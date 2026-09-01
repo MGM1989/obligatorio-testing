@@ -6,6 +6,7 @@ import { PaginaCatalogo } from '../pages/PaginaCatalogo';
 import { PaginaFormularioPrestacion } from '../pages/PaginaFormularioPrestacion';
 import { nombreUnico } from '../helpers/datos';
 import { esperarFlash } from '../helpers/flash';
+import { PaginaSeguidas } from '../pages/PaginaSeguidas';
 
 test('TC18: crear un estudio (auto-contenido)', async ({ comoMedico: page }) => {
   const catalogo = new PaginaCatalogo(page);
@@ -156,7 +157,7 @@ test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMe
     await expect(page).toHaveURL(/catalogo\.php/);
     await esperarFlash(page, 'error', 'No se puede eliminar: la prestación aparece en una orden médica.');
 
-    await catalogo.filaDe('Electrocardiograma');
+    await expect(catalogo.filaDe('Electrocardiograma')).toBeVisible();
   });
 
   test('TC22: eliminar una prestación sin uso', async ({ comoMedico: page }) => {
@@ -205,4 +206,46 @@ test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMe
   
     await expect(page).toHaveURL(/catalogo\.php/);
     await esperarFlash(page, 'error', 'No existe esa prestación.');
+  });
+
+  // TC24 Como medico: crear un estudio (como paciente seguir dicho estudio) y luego eliminarlo
+  test('TC24: eliminar con cascada de seguidas (auto-contenido)', async ({ comoMedico: pageMedico, comoAna: pageAna }) => {
+    const catalogoMedico = new PaginaCatalogo(pageMedico);
+    const catalogoAna = new PaginaCatalogo(pageAna);
+    const seguidas = new PaginaSeguidas(pageAna);
+    const formulario = new PaginaFormularioPrestacion(pageMedico);
+    const nombre = nombreUnico('Estudio');
+  
+    // Crear el estudio nuevo con nombre unico:
+    await formulario.irAlta();
+    await formulario.completarEstudio({
+      nombre,
+      precio: 600,
+      franja: 'Mañana',
+      duracion: 15,
+    });
+    await formulario.enviar();
+
+    await expect(pageMedico).toHaveURL(/catalogo\.php/);
+    await esperarFlash(pageMedico, 'ok', 'Prestación creada.');
+    await expect(catalogoMedico.filaDe(nombre)).toBeVisible();
+
+    // Contar cuantas seguidas tengo actualemnte, seguir la nueva prestacion y verificar
+    await seguidas.ir();
+    const seguidasOriginalmente = await seguidas.cantidadDeSeguidas();
+    await catalogoAna.ir();
+    await catalogoAna.seguir(nombre);
+    await esperarFlash(pageAna, 'ok', 'Agregada a tus seguidas.');
+    await expect(seguidas.filaDe(nombre)).toHaveCount(1);
+    
+    // Eliminarlo como medico
+    await catalogoMedico.ir();
+    await catalogoMedico.eliminar(nombre);
+    await esperarFlash(pageMedico, 'ok', 'Prestación eliminada.');
+    
+    // Verificar que ya no este en seguidas de Ana y que la cantidad se seguidas sea igual que antes
+    await seguidas.ir();
+    await expect(seguidas.filaDe(nombre)).toHaveCount(0);
+    const seguidasActualmente = await seguidas.cantidadDeSeguidas();
+    await expect(seguidasActualmente).toBe(seguidasOriginalmente);
   });

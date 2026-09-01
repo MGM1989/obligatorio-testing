@@ -14,4 +14,10 @@ export class PaginaSeguidas {
   async quitar(nombre: string): Promise<void> {
     await this.filaDe(nombre).getByRole('button', { name: 'Quitar' }).click();
   }
+
+  // Cuenta la cantidad de prestaciones seguidas y retorna ese valor
+  async cantidadDeSeguidas(): Promise<number> {
+    const filas = await this.page.getByRole('row').count();
+    return filas - 1; // resta la fila de encabezado
+  }
 }
