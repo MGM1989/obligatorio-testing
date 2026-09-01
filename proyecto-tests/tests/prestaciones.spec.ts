@@ -158,3 +158,51 @@ test('TC19: crear una terapia con derivación (auto-contenido)', async ({ comoMe
 
     await catalogo.filaDe('Electrocardiograma');
   });
+
+  test('TC22: eliminar una prestación sin uso', async ({ comoMedico: page }) => {
+    const timestamp = Date.now();
+    const nombre = `Borrar-${timestamp}`;
+  
+    const formulario = new PaginaFormularioPrestacion(page);
+  
+    // Crear prestación
+    await formulario.irAlta();
+  
+    await formulario.completarEstudio({
+      nombre,
+      precio: 50,
+      duracion: 50,
+    });
+  
+    await formulario.enviar();
+  
+    await expect(page).toHaveURL(/catalogo\.php/);
+    await esperarFlash(page, 'ok', 'Prestación creada.');
+  
+    const catalogo = new PaginaCatalogo(page);
+  
+    // Abrir el detalle para obtener la ID dinámica.
+    await catalogo.abrirDetalle(nombre);
+  
+    const url = new URL(page.url());
+    const id = url.searchParams.get('id');
+  
+    expect(id).not.toBeNull();
+  
+    // Volver al catálogo.
+    await page.getByRole('link', { name: /Volver al catálogo/ }).click();
+  
+    // Eliminar nuestra prestación.
+    await catalogo.eliminar(nombre);
+  
+    await esperarFlash(page, 'ok', 'Prestación eliminada.');
+  
+    // La fila ya no existe.
+    await expect(catalogo.filaDe(nombre)).toHaveCount(0);
+  
+    // Intentar acceder nuevamente usando la ID que capturamos.
+    await page.goto(`/prestacion.php?id=${id}`);
+  
+    await expect(page).toHaveURL(/catalogo\.php/);
+    await esperarFlash(page, 'error', 'No existe esa prestación.');
+  });
