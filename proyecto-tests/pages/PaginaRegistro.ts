@@ -3,6 +3,10 @@ import { type Page } from '@playwright/test';
 export class PaginaRegistro {
   constructor(private page: Page) {}
 
+  async ir(): Promise<void> {
+    await this.page.goto('/registro.php');
+  }
+
   async registrar(datos: {
     tipo: 'Paciente' | 'Médico/a';
     nombre: string;
